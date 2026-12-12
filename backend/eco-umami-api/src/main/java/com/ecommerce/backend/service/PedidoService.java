@@ -19,6 +19,8 @@ public class PedidoService {
     private static final int METODO_ENTREGA_RETIRO_COMERCIO = 1;
     private static final int METODO_PAGO_EN_COMERCIO = 1;
     private static final int ESTADO_PAGO_PENDIENTE = 1;
+    private static final int ESTADO_PAGO_CONFIRMADO = 2;
+    private static final int ESTADO_PAGO_RECHAZADO = 3;
     private static final int ESTADO_PEDIDO_GENERADO = 1;
     private static final int ESTADO_PEDIDO_LISTO_PARA_RETIRAR = 2;
     private static final int ESTADO_PEDIDO_ENTREGADO = 3;
@@ -218,6 +220,37 @@ public class PedidoService {
         return convertirAResponse(pedido);
     }
 
+    @Transactional
+    public PedidoResponse actualizarEstadoPago(
+            Integer idPedido,
+            Integer idComercio,
+            Integer estadoPago) {
+
+        if (estadoPago == null
+                || estadoPago < ESTADO_PAGO_PENDIENTE
+                || estadoPago > ESTADO_PAGO_RECHAZADO) {
+
+            throw new IllegalArgumentException(
+                    "Estado de pago no válido");
+        }
+
+        Pedido pedido = pedidoRepository
+                .findById(idPedido)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Pedido no encontrado"));
+
+        if (!pedido.getVendedor().getId().equals(idComercio)) {
+            throw new IllegalArgumentException(
+                    "El pedido no pertenece al comercio indicado");
+        }
+
+        pedido.setEstadoPago(estadoPago);
+
+        pedido = pedidoRepository.save(pedido);
+
+        return convertirAResponse(pedido);
+    }
     private PedidoResponse convertirAResponse(Pedido pedido) {
 
         List<PedidoItemResponse> items =

@@ -5,6 +5,7 @@ import com.ecommerce.backend.dto.PedidoResponse;
 import com.ecommerce.backend.service.PedidoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.ecommerce.backend.dto.ActualizarEstadoPagoRequest;
 
 import java.util.List;
 
@@ -63,6 +64,27 @@ public class PedidoController {
                             idPedido,
                             request.getIdComercio(),
                             request.getEstadoPedido());
+
+            return ResponseEntity.ok(pedido);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/{idPedido}/pago")
+    public ResponseEntity<?> actualizarEstadoPago(
+            @PathVariable Integer idPedido,
+            @RequestBody ActualizarEstadoPagoRequest request) {
+
+        try {
+            PedidoResponse pedido =
+                    pedidoService.actualizarEstadoPago(
+                            idPedido,
+                            request.getIdComercio(),
+                            request.getEstadoPago());
 
             return ResponseEntity.ok(pedido);
 
